@@ -35,7 +35,7 @@ export default function Board({ color, canDraw, onPaint, onStrokeEnd, onCursor }
         for (let i = 0; i < st.pixels.length; i++) { const v = st.pixels[i]; if (v) { ctx.fillStyle = PALETTE[v]; ctx.fillRect(ox + (i % SIZE) * s, oy + Math.floor(i / SIZE) * s, s, s); } }
         if (s >= 10) { ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); for (let i = 0; i <= SIZE; i++) { ctx.moveTo(ox + i * s, oy); ctx.lineTo(ox + i * s, oy + SIZE * s); ctx.moveTo(ox, oy + i * s); ctx.lineTo(ox + SIZE * s, oy + i * s); } ctx.stroke(); }
         ctx.font = '11px sans-serif';
-        for (const id in st.players) { const p = st.players[id]; if (p.x < 0) continue; ctx.strokeStyle = '#7c5cff'; ctx.lineWidth = 2; ctx.strokeRect(ox + p.x * s, oy + p.y * s, s, s); ctx.fillStyle = '#7c5cff'; ctx.fillText(p.name, ox + p.x * s + s + 2, oy + p.y * s); }
+        for (const id in st.cursors) { const p = st.cursors[id]; ctx.strokeStyle = '#7c5cff'; ctx.lineWidth = 2; ctx.strokeRect(ox + p.x * s, oy + p.y * s, s, s); ctx.fillStyle = '#a78bfa'; ctx.fillText(st.players[id] ?? '', ox + p.x * s + s + 2, oy + p.y * s); }
         ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.strokeRect(ox + kb.current.x * s, oy + kb.current.y * s, s, s);
       }
       raf = requestAnimationFrame(loop);
@@ -49,12 +49,12 @@ export default function Board({ color, canDraw, onPaint, onStrokeEnd, onCursor }
     return { x: Math.floor((e.clientX - r.left - ox) / s), y: Math.floor((e.clientY - r.top - oy) / s) };
   };
   const paintAt = (x: number, y: number) => { if (x >= 0 && y >= 0 && x < SIZE && y < SIZE) cb.current.onPaint(x, y, props.current); };
-  const bump = () => useRoom.setState((s) => ({ rev: s.rev + 1 }));
+  const bump = () => useRoom.getState().bump();
 
   return (
     <canvas
       ref={cv} tabIndex={0} role="img" aria-label="Pixel canvas. Use arrow keys to move and Enter to paint."
-      className="h-full w-full touch-none cursor-crosshair rounded-lg outline-none focus:ring-2 focus:ring-brand"
+      className={`h-full w-full touch-none ${canDraw ? 'cursor-crosshair' : 'cursor-not-allowed'} rounded-lg outline-none focus:ring-2 focus:ring-brand`}
       style={{ imageRendering: 'pixelated' }}
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {

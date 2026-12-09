@@ -1,16 +1,18 @@
 # Pixel Realm
-Next.js 14 + TypeScript + Tailwind + Zustand + TanStack Query + Supabase (Auth, Postgres, Realtime).
+Next.js 14 + TypeScript + Tailwind + Zustand + TanStack Query + Supabase (Postgres, Realtime, Auth).
 
-## Run
+## Setup
 1. `npm install`
-2. Run `supabase/schema.sql` in the Supabase SQL editor; enable Anonymous sign-ins (and Google/GitHub if wanted).
-3. `cp .env.example .env.local` and fill the values.
-4. `npm run dev` → http://localhost:3000 (open two tabs to test multiplayer)
+2. Supabase → SQL Editor → run `supabase/schema.sql`
+3. `cp .env.example .env.local` and fill URL + anon key (Project Settings → API)
+4. Supabase → Authentication → Providers → **Email**: enabled by default. For instant sign-up with no confirmation mail, turn **Confirm email** OFF.
+5. `npm run dev` → http://localhost:3000
 
-Scripts: `npm test`, `npm run lint`, `npm run build`.
+Playing in rooms needs NO account. Saving/liking/reporting needs sign-in (email + password).
+Optional: Anonymous guests → enable "Anonymous sign-ins" in Supabase and set NEXT_PUBLIC_ALLOW_GUEST=true.
+Optional: Google/GitHub → configure providers in Supabase and set NEXT_PUBLIC_ENABLE_OAUTH=true.
 
-## Notes
-- Realtime uses Supabase Broadcast + Presence (no DB writes while drawing). Pixels are batched every 60 ms.
-- Late joiners get the canvas from the host (lowest presence key).
-- Draw-and-guess: the drawer's client holds the secret word and validates guesses, so it is never broadcast.
-- Make yourself admin: `insert into admins values ('<your user id>');`
+Dev mode is slower than production: for a fast check run `npm run build && npm start`.
+
+## Permission errors ("permission denied for table artworks")
+Run `supabase/fix_permissions.sql` once in the Supabase SQL Editor.

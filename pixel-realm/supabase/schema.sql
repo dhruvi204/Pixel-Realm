@@ -58,3 +58,15 @@ begin
   return n;
 end $$;
 -- To make yourself admin: insert into admins values ('<your auth.users id>');
+
+-- API permissions (required on new Supabase projects)
+grant usage on schema public to anon, authenticated;
+grant select on artworks to anon, authenticated;
+grant insert, update, delete on artworks to authenticated;
+grant select on likes to anon, authenticated;
+grant select, insert on reports to authenticated;
+grant usage, select on sequence reports_id_seq to authenticated;
+grant select on admins to authenticated;
+grant execute on function toggle_like(uuid) to authenticated;
+alter table admins enable row level security;
+create policy "read own admin row" on admins for select using (user_id = auth.uid());

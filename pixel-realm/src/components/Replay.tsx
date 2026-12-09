@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Ev, PALETTE, SIZE, decode, exportPng } from '@/lib/pixels';
-import { useT } from '@/lib/i18n';
+
 
 export default function Replay({ pixels, events, title }: { pixels: string; events: Ev[]; title: string }) {
-  const t = useT(); const cv = useRef<HTMLCanvasElement>(null);
+  const cv = useRef<HTMLCanvasElement>(null);
   const final = useMemo(() => decode(pixels), [pixels]);
   const [n, setN] = useState(events.length); const [play, setPlay] = useState(false);
 
@@ -26,11 +26,11 @@ export default function Replay({ pixels, events, title }: { pixels: string; even
       <canvas ref={cv} width={SIZE} height={SIZE} className="w-full max-w-lg rounded-lg bg-white" style={{ imageRendering: 'pixelated' }} aria-label={title} />
       {events.length > 0 && (
         <div className="flex w-full max-w-lg items-center gap-2">
-          <button className="btn" onClick={() => { if (n >= events.length) setN(0); setPlay((p) => !p); }}>{play ? '⏸' : '▶'} {t('replay')}</button>
+          <button className="btn" onClick={() => { if (n >= events.length) setN(0); setPlay((p) => !p); }}>{play ? '⏸' : '▶'} Time-lapse</button>
           <input type="range" min={0} max={events.length} value={n} onChange={(e) => { setPlay(false); setN(Number(e.target.value)); }} className="flex-1" aria-label="Scrubber" />
         </div>
       )}
-      <button className="btn" onClick={() => exportPng(final, title.replace(/\W+/g, '-'))}>{useT()('export')}</button>
+      <button className="btn" onClick={() => exportPng(final, title.replace(/\W+/g, '-'))}>Export PNG</button>
     </div>
   );
 }
