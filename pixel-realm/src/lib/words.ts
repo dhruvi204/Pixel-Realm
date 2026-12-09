@@ -1,0 +1,1 @@
+export const WORDS = ['cat','house','tree','pizza','robot','rocket','guitar','sun','fish','castle','bicycle','flower','dragon','cloud','heart','apple','ghost','car','moon','star','snowman','umbrella','banana','crown','sword'];
